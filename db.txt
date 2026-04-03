@@ -1,0 +1,31 @@
+# ===== DANH SACH MON =====
+COURSES:
+Nhap mon lap trinh|3
+Ky thuat lap trinh|3
+Toan roi rac|3
+Cau truc may tinh|3
+OOP|3
+Cau truc du lieu|3
+Co so du lieu|3
+Mang|3
+He thong quan ly co so du lieu|3
+Lap trinh windows|3
+He dieu hanh|3
+
+# ===== QUAN HE =====
+RELATIONS:
+Nhap mon lap trinh->Ky thuat lap trinh
+Toan roi rac->Cau truc may tinh
+Cau truc may tinh->Mang
+Nhap mon lap trinh->OOP
+Toan roi rac->OOP
+Cau truc du lieu->Co so du lieu
+Co so du lieu->He thong quan ly co so du lieu
+He thong quan ly co so du lieu->Lap trinh windows
+Cau truc may tinh->He dieu hanh
+
+# ===== RANG BUOC =====
+CONSTRAINTS:
+MAX_TERM=4
+MIN_CREDIT=15
+MAX_CREDIT=21
