@@ -1,0 +1,23 @@
+Nhap mon lap trinh - 3 tin chi
+Ky thuat lap trinh - 3 tin chi
+Toan roi rac - 3 tin chi
+Cau truc may tinh - 3 tin chi
+OOP - 3 tin chi
+Cau truc du lieu - 3 tin chi
+Co so du lieu - 3 tin chi
+Mang - 3 tin chi 
+He Thong quan ly co so du lieu - 3 tin chi
+Lap trinh windows - 3 tin chi 
+He dieu hanh - 3 tin chi
+
+Nhap mon lap trinh -> Ky thuat Lap trinh 
+Toan roi rac -> Cau truc may tinh -> Mang
+Nhap mon lap trinh -> OOP
+Toan roi rac -> OOP
+Cau truc du lieu -> Co so du lieu -> He thong quan ly co so du lieu -> Lap trinh windows
+Cau truc may tinh -> He dieu hanh  
+
+
+term: 4
+1 term: > 15 tin chi < 21 tin chi 
+
