@@ -4,63 +4,87 @@
 
 using namespace std;
 
-// ================= GLOBAL =================
 HWND hBtn, hOutput;
 KeHoachHocTap planner;
 
-// ================= XỬ LÝ =================
 void XuLyLapKeHoach() {
     planner.reset();
 
-    // 👉 Load từ file
     if (!planner.loadFromFile("db.txt")) {
-        SetWindowTextA(hOutput, "Loi: Khong the load file data.txt!");
+        SetWindowTextA(hOutput, "Loi: Khong the load file db.txt!");
         return;
     }
 
-    string res = "=== KET QUA LAP KE HOACH ===\r\n\r\n";
+    string res = "=== THONG TIN HE THONG ===\r\n\r\n";
 
-    if (!planner.tinhkhathi()) {
-        res += "LOI: Phat hien chu trinh phu thuoc!\r\nKhong the lap ke hoach.";
+    // ===== MON HOC =====
+    res += "=== DANH SACH MON ===\r\n";
+    for (auto& [ten, mon] : planner.getMonHoc()) {
+        res += "- " + ten + " (" + to_string(mon.tinchi) + " TC)\r\n";
     }
-    else {
-        auto hk = planner.lichhocky();
 
-        for (int i = 0; i < hk.size(); i++) {
-            res += "Hoc ky " + to_string(i + 1) + ": ";
+    // ===== RELATION =====
+    res += "\r\n=== QUAN HE TIEN QUYET ===\r\n";
+    for (auto& [u, ds] : planner.getGraph()) {
+        for (auto& v : ds) {
+            res += u + " -> " + v + "\r\n";
+        }
+    }
 
-            for (auto& mon : hk[i]) {
-                res += mon + " ";
-            }
-            res += "\r\n";
+    // ===== CONSTRAINT =====
+    res += "\r\n=== RANG BUOC ===\r\n";
+    res += "Max hoc ky: " + to_string(planner.getMaxTerm()) + "\r\n";
+    res += "Min TC / ky: " + to_string(planner.getMinCredit()) + "\r\n";
+    res += "Max TC / ky: " + to_string(planner.getMaxCredit()) + "\r\n\r\n";
+
+    // ===== CHECK =====
+    if (!planner.tinhkhathi()) {
+        res += "LOI: Co chu trinh phu thuoc!";
+        SetWindowTextA(hOutput, res.c_str());
+        return;
+    }
+
+    // ===== LAP KE HOACH =====
+    res += "=== KE HOACH HOC TAP ===\r\n\r\n";
+
+    auto hk = planner.lichhocky();
+
+    for (int i = 0; i < hk.size(); i++) {
+        res += "Hoc ky " + to_string(i + 1) + ": ";
+
+        int tong = 0;
+
+        for (auto& mon : hk[i]) {
+            int tc = planner.getMonHoc().at(mon).tinchi;
+            tong += tc;
+
+            res += mon + "(" + to_string(tc) + ") ";
         }
 
-        res += "\r\nTong so hoc ky: " + to_string(hk.size());
+        res += "| Tong: " + to_string(tong) + " TC\r\n";
     }
+
+    res += "\r\nTong so hoc ky: " + to_string(hk.size());
 
     SetWindowTextA(hOutput, res.c_str());
 }
 
-// ================= WINDOW PROC =================
+// ===== GUI =====
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
-
     case WM_CREATE: {
-        // Tiêu đề
         CreateWindowA("STATIC",
-            "Ung dung Lap Ke Hoach Hoc Tap (Topological Sort)",
+            "Lap Ke Hoach Hoc Tap (Topological Sort)",
             WS_VISIBLE | WS_CHILD,
-            200, 20, 700, 30,
+            200, 20, 600, 30,
             hwnd, NULL, NULL, NULL);
 
-        // Nút bấm
         hBtn = CreateWindowA("BUTTON",
-            "Load File va Lap Ke Hoach",
+            "Load & Lap Ke Hoach",
             WS_VISIBLE | WS_CHILD | BS_DEFPUSHBUTTON,
-            400, 70, 300, 50,
+            400, 70, 250, 50,
             hwnd, (HMENU)1, NULL, NULL);
 
-        // Output
         hOutput = CreateWindowA("EDIT", "",
             WS_VISIBLE | WS_CHILD | WS_BORDER |
             ES_MULTILINE | ES_READONLY |
@@ -68,28 +92,19 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             100, 150, 900, 500,
             hwnd, NULL, NULL, NULL);
 
-        // Font đẹp hơn
-        HFONT hFont = CreateFontA(
-            22, 0, 0, 0, FW_NORMAL,
+        HFONT hFont = CreateFontA(20, 0, 0, 0, FW_NORMAL,
             FALSE, FALSE, FALSE,
-            DEFAULT_CHARSET,
-            OUT_OUTLINE_PRECIS,
-            CLIP_DEFAULT_PRECIS,
-            CLEARTYPE_QUALITY,
-            VARIABLE_PITCH,
-            "Segoe UI"
-        );
+            DEFAULT_CHARSET, OUT_OUTLINE_PRECIS,
+            CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
+            VARIABLE_PITCH, "Segoe UI");
 
         SendMessage(hOutput, WM_SETFONT, (WPARAM)hFont, TRUE);
         SendMessage(hBtn, WM_SETFONT, (WPARAM)hFont, TRUE);
-
         break;
     }
 
     case WM_COMMAND:
-        if (LOWORD(wp) == 1) {
-            XuLyLapKeHoach();
-        }
+        if (LOWORD(wp) == 1) XuLyLapKeHoach();
         break;
 
     case WM_DESTROY:
@@ -99,35 +114,25 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     default:
         return DefWindowProcA(hwnd, msg, wp, lp);
     }
-
     return 0;
 }
 
-// ================= WINMAIN =================
+// ===== MAIN =====
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nShow) {
-
     WNDCLASSA wc = {};
     wc.lpfnWndProc = WndProc;
     wc.hInstance = hInst;
-    wc.lpszClassName = "StudyPlannerGUI";
+    wc.lpszClassName = "PlannerGUI";
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
 
     RegisterClassA(&wc);
 
-    // Center window
-    int winW = 1100;
-    int winH = 750;
-    int screenW = GetSystemMetrics(SM_CXSCREEN);
-    int screenH = GetSystemMetrics(SM_CYSCREEN);
-
     HWND hwnd = CreateWindowA(
-        "StudyPlannerGUI",
-        "Lap Ke Hoach Hoc Tap - Kahn Topological Sort",
-        WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
-        (screenW - winW) / 2,
-        (screenH - winH) / 2,
-        winW, winH,
+        "PlannerGUI",
+        "Study Planner",
+        WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU,
+        200, 100, 1100, 750,
         NULL, NULL, hInst, NULL
     );
 
@@ -140,5 +145,5 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nShow) {
         DispatchMessageA(&msg);
     }
 
-    return (int)msg.wParam;
+    return 0;
 }
